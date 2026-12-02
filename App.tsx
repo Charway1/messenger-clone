@@ -1,10 +1,10 @@
 
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
-  StyleSheet,
   Pressable,
+  StyleSheet,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -14,14 +14,66 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 
 import { useAppTheme } from "./src/hooks/useAppTheme";
-import { spacing, borderRadius } from "./src/theme/spacing";
-import { typography } from "./src/theme/typography";
+import { useChatStore } from "./src/store/useChatStore";
+import { getConversationName } from "./src/utils/chatUtils";
 
-function MessengerApp() {
-  const { colors, isDark, mode, setMode } = useAppTheme();
+function ChatsScreen({
+  onOpenConversation,
+}: {
+  onOpenConversation: (id: string) => void;
+}) {
+  const { colors } = useAppTheme();
+  const conversations = useChatStore((state) => state.conversations);
+  const currentUser = useChatStore((state) => state.currentUser);
 
   return (
-    <SafeAreaView
+    <SafeAreaView style={styles.container}>
+      <Text style={[styles.chatsTitle, { color: colors.text }]}>Chats</Text>
+      {conversations.map((conversation) => (
+        <Pressable
+          key={conversation.id}
+          onPress={() => onOpenConversation(conversation.id)}
+          accessibilityRole="button"
+          style={[styles.chatRow, { borderBottomColor: colors.textSecondary }]}
+        >
+          <Text style={[styles.chatName, { color: colors.text }]}>
+            {getConversationName(conversation, currentUser.id)}
+          </Text>
+        </Pressable>
+      ))}
+    </SafeAreaView>
+  );
+}
+
+function MessengerApp() {
+  const { colors, isDark } = useAppTheme();
+
+  const [selectedId, setSelectedId] =
+    useState<string | null>(null);
+
+  const conversations = useChatStore(
+    (state) => state.conversations
+  );
+
+  const currentUser = useChatStore(
+    (state) => state.currentUser
+  );
+
+  const markAsRead = useChatStore(
+    (state) => state.markAsRead
+  );
+
+  const selectedConversation = conversations.find(
+    (conversation) => conversation.id === selectedId
+  );
+
+  function openConversation(id: string) {
+    markAsRead(id);
+    setSelectedId(id);
+  }
+
+  return (
+    <View
       style={[
         styles.container,
         { backgroundColor: colors.background },
@@ -29,103 +81,53 @@ function MessengerApp() {
     >
       <StatusBar style={isDark ? "light" : "dark"} />
 
-      <View style={styles.content}>
-        <View
-          style={[
-            styles.logo,
-            { backgroundColor: colors.primary },
-          ]}
-        >
-          <Ionicons
-            name="chatbubble-ellipses"
-            size={42}
-            color="#FFFFFF"
-          />
-        </View>
-
-        <Text
-          style={[
-            styles.title,
-            { color: colors.text },
-          ]}
-        >
-          Messenger V2
-        </Text>
-
-        <Text
-          style={[
-            styles.subtitle,
-            { color: colors.textSecondary },
-          ]}
-        >
-          Connect. Communicate. Stay close.
-        </Text>
-
-        <View
-          style={[
-            styles.themeCard,
-            { backgroundColor: colors.surface },
-          ]}
-        >
-          <Text
-            style={[
-              styles.label,
-              { color: colors.text },
-            ]}
+      {selectedConversation ? (
+        <SafeAreaView style={styles.container}>
+          <Pressable
+            onPress={() => setSelectedId(null)}
+            accessibilityRole="button"
+            accessibilityLabel="Back to chats"
+            style={styles.backButton}
           >
-            Appearance
-          </Text>
+            <Ionicons
+              name="arrow-back"
+              size={25}
+              color={colors.primary}
+            />
+            <Text style={{ color: colors.primary }}>
+              Back to chats
+            </Text>
+          </Pressable>
 
-          {(["light", "dark", "system"] as const).map(
-            (item) => (
-              <Pressable
-                key={item}
-                onPress={() => setMode(item)}
-                accessibilityRole="radio"
-                accessibilityState={{
-                  checked: mode === item,
-                }}
-                style={[
-                  styles.option,
-                  {
-                    borderColor:
-                      mode === item
-                        ? colors.primary
-                        : colors.border,
-                  },
-                ]}
-              >
-                <Text
-                  style={{
-                    color: colors.text,
-                    textTransform: "capitalize",
-                  }}
-                >
-                  {item}
-                </Text>
+          <View style={styles.placeholder}>
+            <Text
+              style={{
+                fontSize: 24,
+                fontWeight: "700",
+                color: colors.text,
+              }}
+            >
+              {getConversationName(
+                selectedConversation,
+                currentUser.id
+              )}
+            </Text>
 
-                {mode === item && (
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={22}
-                    color={colors.primary}
-                  />
-                )}
-              </Pressable>
-            )
-          )}
-        </View>
+            <Text style={{ color: colors.textSecondary }}>
+              Conversation successfully selected.
+            </Text>
 
-        <Text
-          style={[
-            styles.footer,
-            { color: colors.textSecondary },
-          ]}
-        >
-          Foundation • Version 2.0
-        </Text>
-      </View>
-    </SafeAreaView>
+            <Text style={{ color: colors.textSecondary }}>
+              {selectedConversation.id}
+            </Text>
+          </View>
+        </SafeAreaView>
+      ) : (
+        <ChatsScreen
+          onOpenConversation={openConversation}
+        />
+      )}
+    </View>
   );
 }
 
@@ -142,63 +144,35 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  content: {
-    flex: 1,
-    width: "100%",
-    maxWidth: 440,
-    alignSelf: "center",
-    justifyContent: "center",
-    padding: spacing.xl,
-  },
-
-  logo: {
-    width: 88,
-    height: 88,
-    borderRadius: borderRadius.xl,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-    marginBottom: spacing.xl,
-  },
-
-  title: {
-    fontSize: typography.fontSize.xxxl,
-    fontWeight: typography.fontWeight.bold,
-    textAlign: "center",
-  },
-
-  subtitle: {
-    fontSize: typography.fontSize.md,
-    textAlign: "center",
-    marginTop: spacing.sm,
-    marginBottom: spacing.xxl,
-  },
-
-  themeCard: {
-    padding: spacing.lg,
-    borderRadius: borderRadius.lg,
-    gap: spacing.md,
-  },
-
-  label: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.semibold,
-    marginBottom: spacing.xs,
-  },
-
-  option: {
+  backButton: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    borderWidth: 1,
-    borderRadius: borderRadius.md,
-    padding: spacing.lg,
-    minHeight: 54,
+    padding: 16,
+    gap: 10,
   },
 
-  footer: {
-    marginTop: spacing.xxl,
-    textAlign: "center",
-    fontSize: typography.fontSize.sm,
+  chatsTitle: {
+    fontSize: 28,
+    fontWeight: "700",
+    padding: 16,
+  },
+
+  chatRow: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 16,
+    paddingVertical: 18,
+  },
+
+  chatName: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+
+  placeholder: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    gap: 12,
   },
 });
