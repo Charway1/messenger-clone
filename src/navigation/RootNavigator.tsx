@@ -16,7 +16,7 @@ import {
 import MainNavigator from "./MainNavigator";
 
 import ConversationScreen from "../features/chats/screens/ConversationScreen";
-import CreateGroupScreen from "../features/chats/screens/createGroupScreen";
+import CreateGroupScreen from "../features/chats/screens/CreateGroupScreen";
 
 import { useAppTheme } from "../hooks/useAppTheme";
 import { breakpoints } from "../theme/spacing";
