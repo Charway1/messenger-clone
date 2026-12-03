@@ -27,6 +27,7 @@ type ChatFilter = "all" | "unread" | "groups";
 
 interface ChatsScreenProps {
   onOpenConversation: (id: string) => void;
+  onNewConversation?: () => void;
 }
 
 const filters: {
@@ -40,6 +41,7 @@ const filters: {
 
 export default function ChatsScreen({
   onOpenConversation,
+  onNewConversation,
 }: ChatsScreenProps) {
   const { colors, isDark, setMode } = useAppTheme();
 
@@ -87,9 +89,9 @@ export default function ChatsScreen({
           currentUser.id
         ).toLowerCase();
 
-        const message =
-          conversation.lastMessage?.content.toLowerCase() ||
-          "";
+        const message = conversation.lastMessage?.deletedAt
+  ? ""
+  : conversation.lastMessage?.content.toLowerCase() ?? "";
 
         return (
           name.includes(query) ||
@@ -120,6 +122,7 @@ export default function ChatsScreen({
         styles.container,
         { backgroundColor: colors.background },
       ]}
+      edges={["top", "left", "right"]}
     >
       <View style={styles.header}>
         <Avatar
@@ -137,23 +140,24 @@ export default function ChatsScreen({
           Chats
         </Text>
 
-        <Pressable
-          onPress={() =>
-            setMode(isDark ? "light" : "dark")
-          }
-          accessibilityRole="button"
-          accessibilityLabel="Toggle appearance"
-          style={[
-            styles.iconButton,
-            { backgroundColor: colors.surface },
-          ]}
-        >
-          <Ionicons
-            name={isDark ? "sunny-outline" : "moon-outline"}
-            size={21}
-            color={colors.text}
-          />
-        </Pressable>
+        
+{onNewConversation && (
+  <Pressable
+    onPress={onNewConversation}
+    accessibilityRole="button"
+    accessibilityLabel="New conversation"
+    style={[
+      styles.iconButton,
+      { backgroundColor: colors.surface },
+    ]}
+  >
+    <Ionicons
+      name="create-outline"
+      size={23}
+      color={colors.primary}
+    />
+  </Pressable>
+)}
       </View>
 
       <View style={styles.searchContainer}>

@@ -119,3 +119,36 @@ export const mockConversations: Conversation[] =
       updatedAt: lastMessage.createdAt,
     };
   });
+
+
+export const additionalContacts: User[] = [
+  {
+    id: "user-007",
+    name: "Kwame Asante",
+    username: "kwame",
+    status: "online",
+  },
+  {
+    id: "user-008",
+    name: "Abigail Taylor",
+    username: "abigail",
+    status: "offline",
+  },
+  {
+    id: "user-009",
+    name: "Joshua Addo",
+    username: "joshua",
+    status: "online",
+  },
+  {
+    id: "user-010",
+    name: "Elizabeth Williams",
+    username: "elizabeth",
+    status: "away",
+  },
+];
+
+export const allContacts = [
+  ...mockUsers,
+  ...additionalContacts,
+];

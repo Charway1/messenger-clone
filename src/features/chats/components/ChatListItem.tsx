@@ -49,13 +49,18 @@ export default function ChatListItem({
   const unread = conversation.unreadCount > 0;
   const lastMessage = conversation.lastMessage;
 
-  const preview = lastMessage
-    ? `${
+  
+const preview = !lastMessage
+  ? "Start a conversation"
+  : lastMessage.deletedAt
+    ? lastMessage.senderId === currentUserId
+      ? "You unsent a message"
+      : "Message unsent"
+    : `${
         lastMessage.senderId === currentUserId
           ? "You: "
           : ""
-      }${lastMessage.content}`
-    : "Start a conversation";
+      }${lastMessage.content}`;
 
   return (
     <Pressable

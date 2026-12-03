@@ -33,6 +33,7 @@ export interface Reaction {
   emoji: string;
 }
 
+
 export interface Message {
   id: string;
   conversationId: string;
@@ -40,12 +41,20 @@ export interface Message {
   content: string;
   type: MessageType;
   status: MessageStatus;
+
   createdAt: string;
   updatedAt?: string;
+
   replyToId?: string;
   attachmentUrl?: string;
   reactions?: Reaction[];
+
+  editedAt?: string;
+  deletedAt?: string;
+
+  forwardedFromId?: string;
 }
+
 
 export interface Conversation {
   id: string;
